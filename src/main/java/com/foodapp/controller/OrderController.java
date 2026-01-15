@@ -1,13 +1,15 @@
 package com.foodapp.controller;
 
 import com.foodapp.dto.OrderResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import com.foodapp.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -24,9 +26,17 @@ public class OrderController {
     }
 
     @GetMapping("/my")
-    public ResponseEntity<List<OrderResponse>> myOrders(Authentication authentication) {
+    public ResponseEntity<Page<OrderResponse>> myOrders(
+            Authentication authentication,
+            @PageableDefault(
+                    page = 0,
+                    size = 5,
+                    sort = "orderTime"
+            ) Pageable pageable
+    ) {
         return ResponseEntity.ok(
-                orderService.getMyOrders(authentication.getName())
+                orderService.getMyOrders(authentication.getName(), pageable)
         );
-    }
+    } 
+    
 }

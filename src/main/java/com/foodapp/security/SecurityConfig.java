@@ -1,7 +1,6 @@
 package com.foodapp.security;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -27,12 +26,10 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
             	    .requestMatchers("/api/auth/**").permitAll()
-            	    .requestMatchers(HttpMethod.GET, "/api/menu/**").hasAnyRole("USER", "ADMIN")
-            	    .requestMatchers(HttpMethod.POST, "/api/menu/**").hasRole("ADMIN")
-            	    .requestMatchers(HttpMethod.DELETE, "/api/menu/**").hasRole("ADMIN")
+            	    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+            	    .requestMatchers("/api/orders/**").hasRole("USER")
             	    .anyRequest().authenticated()
             	)
-
 
             .addFilterBefore(
                 jwtAuthenticationFilter,

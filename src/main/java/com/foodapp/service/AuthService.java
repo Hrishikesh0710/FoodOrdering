@@ -4,6 +4,8 @@ import com.foodapp.dto.LoginRequest;
 import com.foodapp.dto.RegisterRequest;
 import com.foodapp.entity.Role;
 import com.foodapp.entity.User;
+import com.foodapp.exception.BadRequestException;
+import com.foodapp.exception.ResourceNotFoundException;
 import com.foodapp.repository.UserRepository;
 import com.foodapp.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +21,9 @@ public class AuthService {
     private final JwtUtil jwtUtil;
 
     public void register(RegisterRequest request) {
+
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+            throw new BadRequestException("Email already exists");
         }
 
         User user = User.builder()
@@ -34,11 +37,14 @@ public class AuthService {
     }
 
     public String login(LoginRequest request) {
+
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Invalid email or password")
+                );
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid credentials");
+            throw new BadRequestException("Invalid email or password");
         }
 
         return jwtUtil.generateToken(user.getEmail());
